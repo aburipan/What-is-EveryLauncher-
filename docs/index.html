@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Every Launcher — 空と暮らしが溶け込むホーム体験 (Android / iPhone)</title>
+  <meta name="description" content="時間帯や天気で移り変わるアニメーション背景とグラスモーフィズムUIを備えたランチャーアプリ Every Launcher（Android / iPhone）の公式サイトです。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-top: #1e62b5;
+      --sky-bottom: #6eb5ff;
+      --glass-bg: rgba(255, 255, 255, 0.14);
+      --glass-bg-strong: rgba(255, 255, 255, 0.20);
+      --glass-border: rgba(255, 255, 255, 0.25);
+      --text-main: #ffffff;
+      --text-sub: rgba(255, 255, 255, 0.82);
+      --text-muted: rgba(255, 255, 255, 0.62);
+      --accent: #ffd84d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      background: linear-gradient(165deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      transition: background 0.9s ease;
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* 背景の装飾オーブ・雲 */
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .celestial-orb {
+      position: absolute;
+      top: 8%;
+      right: 12%;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 248, 210, 0.65) 0%, rgba(255, 230, 140, 0.15) 55%, transparent 75%);
+      filter: blur(8px);
+      transition: all 0.9s ease;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      filter: blur(24px);
+      animation: floatCloud 28s linear infinite;
+    }
+
+    .cloud-1 { width: 340px; height: 90px; top: 18%; left: -10%; }
+    .cloud-2 { width: 420px; height: 110px; top: 52%; left: 40%; animation-duration: 38s; animation-direction: reverse; }
+    .cloud-3 { width: 280px; height: 80px; top: 76%; left: 10%; animation-duration: 32s; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(-40px); }
+      50% { transform: translateX(60px); }
+      100% { transform: translateX(-40px); }
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 14, 26, 0.22);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 共通レイアウト */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
+    }
+
+    /* ナビゲーション */
+    header {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      padding: 0 24px;
+    }
+
+    .nav-bar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 999px;
+      background: rgba(15, 23, 38, 0.32);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ffd84d 0%, #4da6ff 100%);
+      display: grid;
+      place-items: center;
+      color: #142238;
+      font-weight: 800;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    /* ヒーローセクション */
+    .hero {
+      padding: 72px 0 56px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.3rem, 4.5vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-sub);
+      margin-bottom: 28px;
+      max-width: 540px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.18s ease, background 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: rgba(255, 255, 255, 0.95);
+      color: #16263b;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 時間帯テーマ切替ピル */
+    .sky-switcher {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sky-switcher span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .sky-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sky-btn.active,
+    .sky-btn:hover {
+      background: rgba(255, 255, 255, 0.9);
+      color: #16263b;
+      font-weight: 600;
+    }
+
+    /* スマホモックアップ（インタラクティブプレビュー） */
+    .phone-frame {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      padding: 16px;
+      border-radius: 42px;
+      background: rgba(15, 20, 30, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(22px);
+    }
+
+    /* Dynamic Island プレビュー */
+    .dynamic-island {
+      width: 196px;
+      height: 32px;
+      margin: 0 auto 16px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: #050608;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .dynamic-island:hover {
+      transform: scale(1.03);
+    }
+
+    .di-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--accent);
+    }
+
+    .di-right {
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .screen-clock {
+      padding: 6px 4px 16px;
+    }
+
+    .screen-greeting {
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    .screen-time {
+      font-size: 3.4rem;
+      font-weight: 200;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .screen-date {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .mini-card {
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .mini-card-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .weather-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .weather-temp {
+      font-size: 1.5rem;
+      font-weight: 300;
+    }
+
+    .page-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .dot.active {
+      width: 20px;
+      background: #fff;
+    }
+
+    /* セクション共通 */
+    section {
+      padding: 52px 0;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-title h2 {
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .section-title p {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+    }
+
+    /* プラットフォーム比較（Android / iPhone） */
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .platform-card {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .platform-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .platform-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+
+    .platform-card p {
+      color: var(--text-sub);
+      font-size: 0.93rem;
+      margin-bottom: 18px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 22px;
+    }
+
+    .feature-list li {
+      position: relative;
+      padding-left: 22px;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      color: var(--text-sub);
+    }
+
+    .feature-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-size: 0.8rem;
+    }
+
+    /* 機能カードグリッド */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-card {
+      padding: 24px;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    /* インストールガイド */
+    .install-box {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .install-col h3 {
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-col ol {
+      padding-left: 20px;
+      color: var(--text-sub);
+      font-size: 0.92rem;
+    }
+
+    .install-col li {
+      margin-bottom: 8px;
+    }
+
+    footer {
+      padding: 36px 0 48px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    footer a {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .platform-grid,
+      .install-box {
+        grid-template-columns: 1fr;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding-top: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-layer">
+    <div class="celestial-orb" id="celestialOrb"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+  <div class="scrim"></div>
+
+  <header>
+    <nav class="nav-bar">
+      <a href="#" class="brand">
+        <span class="brand-icon">EL</span>
+        <span>Every Launcher</span>
+      </a>
+      <div class="nav-links">
+        <a href="#platforms">Android / iPhone</a>
+        <a href="#features">主な機能</a>
+        <a href="#install">導入方法</a>
+        <a href="https://github.com/aburipan/EveryLauncher" target="_blank" rel="noopener">GitHub (Android)</a>
+        <a href="https://github.com/aburipan/EveryLauncher-for-iPhone" target="_blank" rel="noopener">GitHub (iPhone)</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ヒーロー -->
+    <section class="hero">
+      <div>
+        <div class="badge">✨ Android &amp; iPhone 両対応オープンソースランチャー</div>
+        <h1>空と暮らしが溶け込む、<br>グラスモーフィズム体験。</h1>
+        <p>
+          <strong>Every Launcher</strong> は、時間帯と現在の天気に合わせて変化する空のアニメーション背景と、すりガラス調のミニマルなカードUIを融合したホーム＆ユーティリティアプリです。
+        </p>
+
+        <div class="cta-group">
+          <a href="https://github.com/aburipan/EveryLauncher" target="_blank" rel="noopener" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub (Android版)
+          </a>
+          <a href="https://github.com/aburipan/EveryLauncher-for-iPhone" target="_blank" rel="noopener" class="btn btn-primary">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            GitHub (iPhone版)
+          </a>
+          <a href="#install" class="btn btn-secondary">
+            📥 導入方法を見る
+          </a>
+        </div>
+
+        <div class="sky-switcher">
+          <span>空の背景を体験：</span>
+          <button class="sky-btn" data-sky="dawn">朝焼け</button>
+          <button class="sky-btn active" data-sky="day">青空</button>
+          <button class="sky-btn" data-sky="dusk">夕暮れ</button>
+          <button class="sky-btn" data-sky="night">星空</button>
+        </div>
+      </div>
+
+      <!-- インタラクティブ端末プレビュー -->
+      <div>
+        <div class="phone-frame">
+          <div class="dynamic-island" id="diDemo" title="クリックで表示切替">
+            <span class="di-left" id="diLeft">⏱ タイマー</span>
+            <span class="di-right" id="diRight">04:59</span>
+          </div>
+
+          <div id="phoneScreenContent">
+            <div class="screen-clock">
+              <div class="screen-greeting" id="screenGreeting">こんにちは</div>
+              <div class="screen-time" id="screenTime">14:25</div>
+              <div class="screen-date" id="screenDate">2026年12月6日 日曜日</div>
+            </div>
+
+            <div class="mini-card">
+              <div class="mini-card-header">
+                <span>現在の天気</span>
+                <span>24時間・7日間予報 ▸</span>
+              </div>
+              <div class="weather-row">
+                <div style="font-size: 2rem;" id="screenWeatherIcon">☀️</div>
+                <div>
+                  <div class="weather-temp" id="screenTemp">18°C <span style="font-size:0.9rem;font-weight:500;">晴れ</span></div>
+                  <div style="font-size:0.78rem;color:var(--text-sub);">最高 19°C / 最低 8°C</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mini-card" style="margin-bottom:0;">
+              <div class="mini-card-header">
+                <span>次の予定</span>
+                <span>7日間の予定 ▸</span>
+              </div>
+              <div style="font-size:0.92rem;font-weight:600;">プロジェクト定例ミーティング</div>
+              <div style="font-size:0.78rem;color:var(--text-sub);">15:00 〜 16:00</div>
+            </div>
+          </div>
+
+          <div class="page-dots">
+            <span class="dot" data-page="0" title="24時間天気"></span>
+            <span class="dot active" data-page="1" title="ホーム"></span>
+            <span class="dot" data-page="2" title="予定＆メモ"></span>
+            <span class="dot" data-page="3" title="タイマー・ストップウォッチ"></span>
+          </div>
+        </div>
+        <p style="text-align:center;font-size:0.78rem;color:var(--text-muted);margin-top:10px;">
+          ※ 上部の Dynamic Island や下のページドットをクリックして動作をプレビューできます
+        </p>
+      </div>
+    </section>
+
+    <!-- Android / iPhone 紹介 -->
+    <section id="platforms">
+      <div class="section-title">
+        <h2>Android &amp; iPhone の2つのプラットフォームで展開</h2>
+        <p>それぞれのOSの強みを活かした設計で、毎日の情報確認と時間管理をシンプルにします。</p>
+      </div>
+
+      <div class="platform-grid">
+        <div class="glass platform-card">
+          <div>
+            <span class="platform-tag">Android 版</span>
+            <h3>Every Launcher for Android</h3>
+            <p>
+              端末の標準ホームアプリ（ランチャー）として動作し、ホーム画面からスワイプひとつで天気・時計・予定・タイマー・全アプリへ即アクセスできます。
+            </p>
+            <ul class="feature-list">
+              <li>ホーム画面置き換え型の軽量・高速ランチャー</li>
+              <li>時間帯と天候でシームレスに変化するダイナミック背景</li>
+              <li>よく使うアプリへの素早いアクセスとシンプルな情報整理</li>
+            </ul>
+          </div>
+          <div class="card-actions">
+            <a href="https://github.com/aburipan/EveryLauncher" target="_blank" rel="noopener" class="btn btn-secondary">
+              GitHub リポジトリ →
+            </a>
+            <a href="https://github.com/aburipan/EveryLauncher/releases" target="_blank" rel="noopener" class="btn btn-secondary">
+              Releases (APK) →
+            </a>
+          </div>
+        </div>
+
+        <div class="glass platform-card">
+          <div>
+            <span class="platform-tag">iPhone / iOS 版 (SwiftUI)</span>
+            <h3>Every Launcher for iPhone</h3>
+            <p>
+              Android版のグラスモーフィズムUIを SwiftUI で忠実再現。さらに iPhone 独自の <strong>Dynamic Island</strong> と<strong>ロック画面ライブアクティビティ</strong>に完全対応しています。
+            </p>
+            <ul class="feature-list">
+              <li>タイマー・ストップウォッチの同時ライブアクティビティ表示</li>
+              <li>6段階文字サイズ調整（15pt〜38pt）付きの常駐メモ機能</li>
+              <li>バックグラウンド動作対応のタイマーアラーム通知</li>
+            </ul>
+          </div>
+          <div class="card-actions">
+            <a href="https://github.com/aburipan/EveryLauncher-for-iPhone" target="_blank" rel="noopener" class="btn btn-secondary">
+              GitHub リポジトリ →
+            </a>
+            <a href="https://github.com/aburipan/EveryLauncher-for-iPhone/releases" target="_blank" rel="noopener" class="btn btn-secondary">
+              Releases (IPA) →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主な機能 -->
+    <section id="features">
+      <div class="section-title">
+        <h2>主な機能</h2>
+        <p>必要な情報だけを、美しいすりガラスのカードに集約しました。</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="glass feature-card">
+          <div class="feature-icon">🌤️</div>
+          <h3>リアルタイム天気＆空アニメ</h3>
+          <p>Open-Meteo API と連携し、現在地の気温・24時間予報・週間予報を取得。朝・昼・夕方・夜や雨・雪に合わせて背景が変化します。</p>
+        </div>
+
+        <div class="glass feature-card">
+          <div class="feature-icon">🏝️</div>
+          <h3>Dynamic Island ＆ メモ常駐</h3>
+          <p>iPhone版ではタイマー・ストップウォッチに加え、好きなメモをロック画面や Dynamic Island に表示。買い物リストやリマインダーに便利です。</p>
+        </div>
+
+        <div class="glass feature-card">
+          <div class="feature-icon">📅</div>
+          <h3>7日間のカレンダー予定連携</h3>
+          <p>端末のカレンダーと連携し、直近の予定をホーム画面に自動表示。スワイプすれば向こう7日間のスケジュール一覧も確認できます。</p>
+        </div>
+
+        <div class="glass feature-card">
+          <div class="feature-icon">⏱️</div>
+          <h3>タイマー＆ストップウォッチ</h3>
+          <p>1分・5分・10分のワンタッププリセットや自由な時間指定に対応。全画面拡大モードでデスククロックとしても活用できます。</p>
+        </div>
+
+        <div class="glass feature-card">
+          <div class="feature-icon">🪟</div>
+          <h3>統一されたグラスモーフィズム</h3>
+          <p>半透明のブラーカードと繊細なハイライト境界線により、どんな時間帯の背景でも高い視認性と心地よい統一感を保ちます。</p>
+        </div>
+
+        <div class="glass feature-card">
+          <div class="feature-icon">🚀</div>
+          <h3>横スワイプ4画面の直感操作</h3>
+          <p>「24時間天気」「ホーム」「7日間の予定・メモ」「ツール」の4ページを左右スワイプだけで迷わず行き来できます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- インストール方法 -->
+    <section id="install">
+      <div class="section-title">
+        <h2>インストール方法</h2>
+        <p>それぞれの GitHub Releases で配布しているパッケージからすぐに導入できます。</p>
+      </div>
+
+      <div class="glass install-box">
+        <div class="install-col">
+          <h3>🤖 Android 版のインストール</h3>
+          <ol>
+            <li><a href="https://github.com/aburipan/EveryLauncher/releases" target="_blank" rel="noopener" style="color:#fff;">EveryLauncher Releases</a> から最新の <code>.apk</code> ファイルをダウンロードします。</li>
+            <li>ダウンロードした APK をタップし、「提供元不明のアプリ」のインストールを許可してインストールします。</li>
+            <li>ホームボタンを押すか端末設定の「デフォルトのホームアプリ」から <strong>Every Launcher</strong> を選択します。</li>
+          </ol>
+        </div>
+
+        <div class="install-col">
+          <h3>🍎 iPhone 版のインストール</h3>
+          <ol>
+            <li><a href="https://github.com/aburipan/EveryLauncher-for-iPhone/releases" target="_blank" rel="noopener" style="color:#fff;">EveryLauncher-for-iPhone Releases</a> から最新の <code>EveryLauncher-unsigned.ipa</code> をダウンロードします。</li>
+            <li><strong>AltStore</strong> / <strong>Sideloadly</strong> / <strong>TrollStore</strong> などのツールを使って iPhone に署名・インストールします。</li>
+            <li>起動後、位置情報・カレンダー・通知の権限を許可するとすべての機能が利用できます。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>
+        Every Launcher — Open Source Project by <a href="https://github.com/aburipan" target="_blank" rel="noopener">@aburipan</a>
+        （<a href="https://github.com/aburipan/EveryLauncher" target="_blank" rel="noopener">Android版</a> /
+        <a href="https://github.com/aburipan/EveryLauncher-for-iPhone" target="_blank" rel="noopener">iPhone版</a>）
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // 空のテーマ切り替え
+    const skyThemes = {
+      dawn: {
+        top: '#30457a',
+        bottom: '#db8c70',
+        orb: 'radial-gradient(circle, rgba(255,214,170,0.8) 0%, rgba(255,150,110,0.2) 60%, transparent 78%)',
+        greeting: 'おはようございます',
+        time: '06:15',
+        icon: '🌅'
+      },
+      day: {
+        top: '#1e62b5',
+        bottom: '#6eb5ff',
+        orb: 'radial-gradient(circle, rgba(255,248,210,0.68) 0%, rgba(255,230,140,0.16) 55%, transparent 75%)',
+        greeting: 'こんにちは',
+        time: '14:25',
+        icon: '☀️'
+      },
+      dusk: {
+        top: '#2b336b',
+        bottom: '#d67054',
+        orb: 'radial-gradient(circle, rgba(255,185,130,0.75) 0%, rgba(230,100,80,0.2) 58%, transparent 76%)',
+        greeting: 'こんばんは',
+        time: '17:48',
+        icon: '🌇'
+      },
+      night: {
+        top: '#0c1428',
+        bottom: '#1f2d4d',
+        orb: 'radial-gradient(circle, rgba(220,235,255,0.45) 0%, rgba(150,180,240,0.1) 55%, transparent 75%)',
+        greeting: 'おやすみなさい',
+        time: '23:10',
+        icon: '🌙'
+      }
+    };
+
+    document.querySelectorAll('.sky-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sky-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const t = skyThemes[btn.dataset.sky];
+        document.documentElement.style.setProperty('--sky-top', t.top);
+        document.documentElement.style.setProperty('--sky-bottom', t.bottom);
+        document.getElementById('celestialOrb').style.background = t.orb;
+        const gEl = document.getElementById('screenGreeting');
+        const tEl = document.getElementById('screenTime');
+        const iEl = document.getElementById('screenWeatherIcon');
+        if (gEl) gEl.textContent = t.greeting;
+        if (tEl) tEl.textContent = t.time;
+        if (iEl) iEl.textContent = t.icon;
+      });
+    });
+
+    // Dynamic Island プレビュー切替
+    let diMode = 0;
+    const diStates = [
+      { left: '⏱ タイマー', right: '04:59' },
+      { left: '📝 メモ', right: 'メモ' },
+      { left: '⏱⏱ 2件稼働中', right: '01:24' }
+    ];
+    document.getElementById('diDemo').addEventListener('click', () => {
+      diMode = (diMode + 1) % diStates.length;
+      document.getElementById('diLeft').textContent = diStates[diMode].left;
+      document.getElementById('diRight').textContent = diStates[diMode].right;
+    });
+
+    // スマホ画面4ページ切り替えデモ
+    const pageTemplates = [
+      `
+        <div style="font-weight:600;font-size:0.95rem;margin-bottom:10px;">24時間予報</div>
+        <div class="mini-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span>15:00 ☀️ 晴れ</span><strong>18°C</strong>
+        </div>
+        <div class="mini-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+          <span>18:00 🌤️ 晴れ時々曇り</span><strong>14°C</strong>
+        </div>
+        <div class="mini-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:0;">
+          <span>21:00 🌙 快晴</span><strong>11°C</strong>
+        </div>
+      `,
+      document.getElementById('phoneScreenContent').innerHTML,
+      `
+        <div style="font-weight:600;font-size:0.95rem;margin-bottom:10px;">7日間の予定</div>
+        <div class="mini-card">
+          <div style="font-weight:600;font-size:0.88rem;">プロジェクト定例ミーティング</div>
+          <div style="font-size:0.75rem;color:var(--text-sub);">今日 15:00 〜 16:00</div>
+        </div>
+        <div class="mini-card">
+          <div style="font-weight:600;font-size:0.88rem;">デザインレビュー</div>
+          <div style="font-size:0.75rem;color:var(--text-sub);">明日 10:30 〜 11:30</div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.18);font-size:0.76rem;font-weight:600;">
+          📝 メモ設定・表示中
+        </div>
+      `,
+      `
+        <div class="mini-card" style="text-align:center;">
+          <div style="font-size:0.74rem;color:var(--text-sub);">ストップウォッチ</div>
+          <div style="font-size:2rem;font-weight:200;margin:4px 0;">01:24.8</div>
+          <span style="padding:4px 14px;border-radius:999px;background:#fff;color:#16263b;font-size:0.74rem;font-weight:600;">一時停止</span>
+        </div>
+        <div class="mini-card" style="text-align:center;margin-bottom:0;">
+          <div style="font-size:0.74rem;color:var(--text-sub);">タイマー</div>
+          <div style="font-size:2rem;font-weight:200;margin:4px 0;">04:59</div>
+          <span style="padding:4px 14px;border-radius:999px;background:#fff;color:#16263b;font-size:0.74rem;font-weight:600;">開始</span>
+        </div>
+      `
+    ];
+
+    document.querySelectorAll('.dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        const idx = Number(dot.dataset.page);
+        document.getElementById('phoneScreenContent').innerHTML = pageTemplates[idx];
+      });
+    });
+  </script>
+</body>
+</html>
